@@ -223,7 +223,7 @@ One bad item never fails the whole batch.
 
 ```json
 { "date": "2026-11-29", "sales_cents": 23700, "profit_cents": 3200,
-  "returns_cents": 10600, "invoices_count": 4,
+  "profit_margin_percent": 13.5, "returns_cents": 10600, "invoices_count": 4,
   "top_products": [{ "name": "أرز بسمتي 1كجم", "qty": 2, "total_cents": 14400 }],
   "sales_by_hour": [{ "hour": "03", "total_cents": 23700, "count": 4 }] }
 ```

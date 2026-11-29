@@ -341,6 +341,7 @@ async function main() {
       eq(status, 200, 'status');
       eq(json.sales_cents, expectedSales, 'sales');
       eq(json.profit_cents, expectedProfit, 'profit');
+      eq(json.profit_margin_percent, Math.round((expectedProfit / expectedSales) * 1000) / 10, 'margin');
       eq(json.returns_cents, expectedReturns, 'returns');
       eq(json.invoices_count, invoiceCount, 'invoice count');
       assert(json.top_products.length >= 1, 'top products empty');

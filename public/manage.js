@@ -194,6 +194,7 @@ async function loadReports() {
     $('dashStats').innerHTML = `
       <div class="stat"><span>مبيعات اليوم</span><b>${fmt(d.sales_cents)}</b></div>
       <div class="stat"><span>الربح</span><b>${fmt(d.profit_cents)}</b></div>
+      <div class="stat"><span>هامش الربح</span><b>${d.profit_margin_percent}%</b></div>
       <div class="stat"><span>المرتجعات</span><b>${fmt(d.returns_cents)}</b></div>
       <div class="stat"><span>عدد الفواتير</span><b>${d.invoices_count}</b></div>`;
     const max = Math.max(1, ...d.sales_by_hour.map((h) => h.total_cents));

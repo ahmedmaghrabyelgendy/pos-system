@@ -444,11 +444,14 @@ function dailyStats(day) {
      FROM invoices WHERE substr(created_at, 1, 10) = ? AND status IN ('completed', 'partially_returned')
      GROUP BY hour ORDER BY hour`
   ).all(day);
+  // profit margin as a percentage with one decimal (0 when no sales yet)
+  const profit = grossProfit - ret.returns_profit;
   return {
     date: day,
     sales_cents: sales.sales_cents,
     invoices_count: sales.invoices_count,
-    profit_cents: grossProfit - ret.returns_profit,
+    profit_cents: profit,
+    profit_margin_percent: sales.sales_cents > 0 ? Math.round((profit / sales.sales_cents) * 1000) / 10 : 0,
     returns_cents: ret.returns_cents,
     top_products: topProducts,
     sales_by_hour: salesByHour,
