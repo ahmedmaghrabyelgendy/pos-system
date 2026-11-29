@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام الكاشير — نقطة البيع</title>
+<link rel="stylesheet" href="styles.css">
+<script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <h1>🧾 نظام الكاشير</h1>
+  <div class="topbar-info">
+    <span id="shiftBadge" class="badge">لا توجد وردية مفتوحة</span>
+    <span id="syncBadge" class="badge ok">متصل</span>
+    <span id="userBadge" class="badge"></span>
+    <button id="logoutBtn" class="btn small hidden">تسجيل الخروج</button>
+  </div>
+</header>
+
+<!-- Login -->
+<section id="loginView" class="card center">
+  <h2>تسجيل الدخول</h2>
+  <p class="muted">حسابات تجريبية — مدير: manager / 1234 — كاشير: cashier / 0000</p>
+  <form id="loginForm">
+    <input id="loginUser" placeholder="اسم المستخدم" autocomplete="username" required>
+    <input id="loginPass" type="password" placeholder="كلمة المرور / PIN" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">دخول</button>
+  </form>
+  <p id="loginError" class="error"></p>
+</section>
+
+<!-- POS -->
+<main id="posView" class="hidden">
+  <div class="pos-grid">
+    <section class="card">
+      <h2>البيع</h2>
+      <input id="barcodeInput" placeholder="امسح الباركود أو اكتبه ثم Enter" autocomplete="off">
+      <input id="searchInput" placeholder="ابحث عن منتج بالاسم..." autocomplete="off">
+      <div id="productList" class="product-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>السلة</h2>
+      <table class="table">
+        <thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead>
+        <tbody id="cartBody"></tbody>
+      </table>
+      <div class="totals">
+        <label>خصم (جنيه) <input id="discountInput" type="number" min="0" step="0.5" value="0"></label>
+        <div class="row"><span>الإجمالي الفرعي</span><b id="subtotalEl">0.00 جنيه</b></div>
+        <div class="row"><span>الخصم</span><b id="discountEl">0.00 جنيه</b></div>
+        <div class="row total"><span>الإجمالي</span><b id="totalEl">0.00 جنيه</b></div>
+        <div class="pay-row">
+          <label><input type="radio" name="pay" value="cash" checked> نقدي</label>
+          <label><input type="radio" name="pay" value="card"> بطاقة</label>
+        </div>
+        <label id="paidRow">المدفوع (جنيه) <input id="paidInput" type="number" min="0" step="0.5"></label>
+        <div class="row"><span>الباقي</span><b id="changeEl">0.00 جنيه</b></div>
+      </div>
+      <div class="actions">
+        <button id="completeBtn" class="btn primary">إتمام البيع</button>
+        <button id="holdBtn" class="btn">تعليق</button>
+        <button id="clearBtn" class="btn danger">مسح السلة</button>
+      </div>
+      <p id="posError" class="error"></p>
+      <p id="posMsg" class="ok-msg"></p>
+      <button id="restoreHeldBtn" class="btn small hidden">استعادة البيع المعلّق</button>
+    </section>
+  </div>
+  <p class="muted center"><a href="/manage">الإدارة: المنتجات / المرتجعات / الورديات / التقارير</a></p>
+</main>
+
+<!-- Receipt modal -->
+<div id="receiptModal" class="modal hidden">
+  <div class="modal-body receipt" id="receiptBody"></div>
+  <div class="modal-actions">
+    <button class="btn primary" onclick="window.print()">طباعة</button>
+    <button class="btn" id="closeReceiptBtn">إغلاق</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

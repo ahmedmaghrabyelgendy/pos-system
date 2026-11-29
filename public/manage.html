@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الإدارة — نظام الكاشير</title>
+<link rel="stylesheet" href="styles.css">
+<script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <h1>⚙️ إدارة المحل</h1>
+  <div class="topbar-info">
+    <span id="userBadge" class="badge"></span>
+    <a href="/" class="btn small">نقطة البيع</a>
+    <button id="logoutBtn" class="btn small">تسجيل الخروج</button>
+  </div>
+</header>
+
+<section id="loginView" class="card center">
+  <h2>تسجيل الدخول</h2>
+  <p class="muted">الإدارة للمدير فقط — manager / 1234 (الكاشير يرى المرتجعات فقط)</p>
+  <form id="loginForm">
+    <input id="loginUser" placeholder="اسم المستخدم" autocomplete="username" required>
+    <input id="loginPass" type="password" placeholder="كلمة المرور / PIN" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">دخول</button>
+  </form>
+  <p id="loginError" class="error"></p>
+</section>
+
+<main id="manageView" class="hidden">
+  <nav class="tabs">
+    <button data-tab="products" class="tab active">المنتجات</button>
+    <button data-tab="returns" class="tab">المرتجعات</button>
+    <button data-tab="shifts" class="tab">الورديات</button>
+    <button data-tab="reports" class="tab">التقارير</button>
+  </nav>
+
+  <section id="tab-products" class="card tabpane">
+    <h2>المنتجات</h2>
+    <div class="row-flex">
+      <input id="prodSearch" placeholder="ابحث بالاسم أو الباركود...">
+      <button id="prodSearchBtn" class="btn">بحث</button>
+    </div>
+    <form id="prodForm" class="form-grid">
+      <input name="barcode" placeholder="الباركود">
+      <input name="name" placeholder="اسم المنتج *" required>
+      <input name="category" placeholder="الفئة">
+      <input name="cost_cents" type="number" placeholder="التكلفة (قرش)">
+      <input name="price_cents" type="number" placeholder="سعر البيع (قرش)">
+      <input name="stock_qty" type="number" placeholder="المخزون">
+      <input name="min_stock" type="number" placeholder="حد التنبيه">
+      <button class="btn primary" type="submit">إضافة منتج</button>
+    </form>
+    <table class="table">
+      <thead><tr><th>الباركود</th><th>الاسم</th><th>الفئة</th><th>التكلفة</th><th>السعر</th><th>المخزون</th><th></th></tr></thead>
+      <tbody id="prodBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-returns" class="card tabpane hidden">
+    <h2>المرتجعات</h2>
+    <form id="returnForm" class="form-grid">
+      <input name="invoice_id" type="number" placeholder="رقم الفاتورة *" required>
+      <input name="product_id" type="number" placeholder="رقم المنتج *" required>
+      <input name="quantity" type="number" placeholder="الكمية *" required>
+      <input name="reason" placeholder="سبب المرتجع">
+      <button class="btn primary" type="submit">إنشاء مرتجع</button>
+    </form>
+    <p class="muted">المرتجع يبدأ «قيد الانتظار» ويحتاج موافقة مدير — عند الاعتماد يُسترد المخزون ويُسجَّل المبلغ المسترد.</p>
+    <table class="table">
+      <thead><tr><th>#</th><th>الفاتورة</th><th>المنتج</th><th>الكمية</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead>
+      <tbody id="retBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-shifts" class="card tabpane hidden">
+    <h2>الورديات</h2>
+    <div id="currentShift"></div>
+    <form id="openShiftForm" class="form-grid">
+      <input name="opening_cash_cents" type="number" placeholder="نقدية بداية الوردية (قرش)" required>
+      <button class="btn primary" type="submit">فتح وردية</button>
+    </form>
+    <form id="closeShiftForm" class="form-grid hidden">
+      <input name="actual_cash_cents" type="number" placeholder="النقدية الفعلية عند التقفيل (قرش)" required>
+      <button class="btn primary" type="submit">تقفيل الوردية</button>
+    </form>
+    <div id="closeResult"></div>
+    <h3>الورديات السابقة</h3>
+    <table class="table">
+      <thead><tr><th>#</th><th>فتحت</th><th>أُغلقت</th><th>المتوقع</th><th>الفعلي</th><th>الفرق</th><th>الحالة</th></tr></thead>
+      <tbody id="shiftBody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-reports" class="card tabpane hidden">
+    <h2>التقارير — اليوم</h2>
+    <div class="stats" id="dashStats"></div>
+    <h3>المبيعات حسب الساعة</h3>
+    <div id="hourly"></div>
+    <h3>أكثر المنتجات مبيعًا</h3>
+    <table class="table">
+      <thead><tr><th>المنتج</th><th>الكمية</th><th>الإجمالي</th></tr></thead>
+      <tbody id="topBody"></tbody>
+    </table>
+    <h3>مخزون منخفض</h3>
+    <table class="table">
+      <thead><tr><th>المنتج</th><th>المخزون</th><th>حد التنبيه</th></tr></thead>
+      <tbody id="lowBody"></tbody>
+    </table>
+  </section>
+  <p id="mgmtError" class="error"></p>
+</main>
+
+<script src="manage.js"></script>
+</body>
+</html>
